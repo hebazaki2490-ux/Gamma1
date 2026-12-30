@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gamma Camera</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0a1628;--teal:#0e7490;--tl:#22d3ee}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:radial-gradient(circle at 0 0,#0e749040,transparent 45%),radial-gradient(circle at 100% 50%,#0f766e40,transparent 40%),var(--navy);min-height:100vh;padding-bottom:80px}
+button{font-family:inherit;cursor:pointer}
+.sticky{position:fixed;top:0;left:0;right:0;z-index:9;background:rgba(10,22,40,.95);border-bottom:1px solid #0e74904d;padding:10px}
+.in{max-width:860px;margin:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill,.hbtn{padding:5px 12px;border-radius:20px;font-size:.8em;font-weight:600;background:#ffffff1a;color:#e2e8f0;border:1px solid #fff3}
+.hbtn{margin-left:auto}
+.prog{flex-basis:100%;height:5px;background:#ffffff1a;border-radius:8px}.prog div{height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--tl));border-radius:8px}
+.card{max-width:700px;margin:40px auto;padding:36px 22px;background:#ffffff0d;border:1px solid #0e749066;border-radius:24px;text-align:center;color:#cbd5e1}
+.icon{font-size:3.5em}h1{font-family:'Playfair Display',serif;color:#fff;font-size:2em}.sub{color:var(--tl);font-size:.95em}
+.name{font:900 1.9em 'Playfair Display',serif;color:var(--tl);margin:8px 0 22px}.name small{font:500 .45em 'DM Sans';color:#94a3b8;letter-spacing:.25em}
+.filters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:20px}
+.f{padding:7px 16px;border-radius:20px;background:#ffffff0f;border:1px solid #fff3;color:#94a3b8}.f.on{border-color:var(--tl);color:var(--tl);background:#22d3ee22}
+.tg{display:flex;justify-content:space-between;padding:12px 16px;border:1px solid #fff2;border-radius:14px;margin-bottom:10px}
+.main{display:block;width:100%;max-width:400px;margin:18px auto;padding:15px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--teal),#0891b2);color:#fff;font-weight:700;font-size:1.05em}
+#quiz{display:none;padding-top:90px}
+.sec{color:var(--tl);text-align:center;font-weight:700;margin:26px 10px 4px;font-size:.85em}
+.q{max-width:860px;margin:14px auto;padding:20px 16px;background:#fff;border-radius:20px;border-left:5px solid #0e74904d;color:#0f172a;scroll-margin-top:100px}
+.q.ok{border-left-color:#10b981}.q.no{border-left-color:#ef4444}
+.qn{display:inline-block;background:var(--teal);color:#fff;border-radius:18px;padding:5px 13px;font-weight:700;font-size:.85em;margin-bottom:10px}
+.qt{font-weight:600;line-height:1.6;margin-bottom:14px}
+.opt{display:flex;gap:10px;width:100%;text-align:left;padding:12px 14px;margin-top:9px;border:2px solid #e2e8f0;border-radius:12px;background:#fff;color:#334155;font-size:.95em}
+.opt b{color:#64748b}.opt.ok{border-color:#10b981;background:#f0fdf4}.opt.no{border-color:#ef4444;background:#fef2f2}.opt:disabled{cursor:default}
+.exp{margin-top:12px;padding:12px;border-radius:12px;background:#ecfeff;color:#155e75;direction:rtl;line-height:1.8}
+details{margin-top:8px}summary{cursor:pointer;color:var(--teal);font-weight:700}
+#res{display:none;max-width:860px;margin:20px auto;padding:26px;background:#fff;border-radius:24px;text-align:center;color:#475569}
+#res b{display:block;font:900 2.6em 'Playfair Display',serif;color:var(--navy)}
+</style></head><body>
+<div class="sticky" id="bar" style="display:none"><div class="in"><span class="pill" id="sNum"></span><span class="pill" id="sC"></span><span class="pill" id="sW"></span><span class="pill" id="sP"></span><span class="pill" id="sT"></span><button class="hbtn" onclick="location.reload()">🏠</button><div class="prog"><div id="fill"></div></div></div></div>
+<div id="start" class="card"><div class="icon">☢️</div><h1>Gamma Camera</h1><p class="sub">Introduction · Detector Layers · Gantry &amp; Positioning · Imaging Chain</p><p class="name"><small>BY</small> Heba Zaki</p>
+<p>اختر القسم</p><div class="filters" id="cats"></div>
+<label class="tg"><span>🔀 لخبطة ترتيب الأسئلة</span><input type="checkbox" id="shQ"></label>
+<label class="tg"><span>🔁 لخبطة الاختيارات</span><input type="checkbox" id="shO"></label>
+<button class="main" onclick="startQuiz()">ابدأ الاختبار ▶</button></div>
+<div id="quiz"><div id="cards"></div><button class="main" id="submit" onclick="results()">عرض النتيجة</button><div id="res"></div></div>
+<script>
+const ALL = [
+{"cat": "mcq", "n": 1, "q": "Which component is closest to the patient?", "opts": ["Photomultiplier tubes", "Scintillation crystal", "Collimator", "Light guide"], "c": 2, "exp": "الـ Collimator هو أقرب مكوّن للمريض."},
+{"cat": "mcq", "n": 2, "q": "The scintillation crystal used in the conventional gamma camera is:", "opts": ["CsI(Na)", "BGO", "LSO", "NaI(Tl)"], "c": 3, "exp": "الكاميرا التقليدية بتستخدم بلورة NaI(Tl)."},
+{"cat": "mcq", "n": 3, "q": "The main function of the NaI(Tl) crystal is to convert:", "opts": ["Light into electrical pulses", "Gamma radiation into light", "Electrical pulses into gamma rays", "Analog signals into digital matrices"], "c": 1, "exp": "بلورة NaI(Tl) بتحوّل Gamma radiation لضوء."},
+{"cat": "mcq", "n": 4, "q": "Photomultiplier tubes (PMTs) convert:", "opts": ["Digital signals into images", "Electrical pulses into light", "Light into electrical pulses", "Gamma rays into light"], "c": 2, "exp": "الـ PMTs بتحوّل الضوء لنبضات كهربائية."},
+{"cat": "mcq", "n": 5, "q": "Which layer lies between the crystal and the PMTs?", "opts": ["Pre-amplifier", "Light guide", "Collimator", "Pulse height analyzer"], "c": 1, "exp": "الـ Light guide موجود بين الـ crystal والـ PMTs."},
+{"cat": "mcq", "n": 6, "q": "The correct order of layers, starting from the patient, is:", "opts": ["Collimator, light guide, crystal, PMTs, electronics", "Collimator, crystal, PMTs, light guide, electronics", "Collimator, crystal, light guide, PMTs, electronics", "Crystal, collimator, light guide, PMTs, electronics"], "c": 2, "exp": "الترتيب من ناحية المريض: Collimator ثم crystal ثم light guide ثم PMTs ثم electronics."},
+{"cat": "mcq", "n": 7, "q": "Which pair belongs to the electronic instrumentation?", "opts": ["Collimator and crystal", "Gantry and patient table", "Light guide and collimator", "Pre-amplifiers and pulse height analyzers"], "c": 3, "exp": "الـ Pre-amplifiers والـ pulse height analyzers من الأجهزة الإلكترونية."},
+{"cat": "mcq", "n": 8, "q": "The computer system of the gamma camera:", "opts": ["Supports the weight of the detector heads", "Transforms digitized signals into diagnostic matrices", "Physically filters photons by direction", "Converts gamma photons into visible light"], "c": 1, "exp": "الكمبيوتر بيحوّل الإشارات الرقمية لـ diagnostic matrices."},
+{"cat": "mcq", "n": 9, "q": "The gantry is best described as:", "opts": ["The circuit that digitizes PMT signals", "The lead plate that filters photons", "The mechanical housing supporting the heavy detector heads", "The optical interface of the crystal"], "c": 2, "exp": "الـ Gantry هو الهيكل الميكانيكي اللي بيشيل الـ detector heads التقيلة."},
+{"cat": "mcq", "n": 10, "q": "As the source-to-collimator distance increases, geometric resolution:", "opts": ["Improves linearly", "Improves exponentially", "Stays constant", "Degrades linearly"], "c": 3, "exp": "كل ما المسافة تزيد، الـ geometric resolution بتسوء بشكل خطي."},
+{"cat": "mcq", "n": 11, "q": "To obtain the best image detail, the technologist should:", "opts": ["Remove the collimator", "Minimize the detector-to-patient gap", "Maximize the detector-to-patient gap", "Keep the detector 30 cm from the patient"], "c": 1, "exp": "تقليل المسافة بين الـ detector والمريض بيدي أفضل تفاصيل."},
+{"cat": "mcq", "n": 12, "q": "According to the lecture, the detector configuration used for cardiac SPECT is:", "opts": ["45 degrees", "180 degrees", "270 degrees", "90 degrees"], "c": 3, "exp": "حسب المحاضرة، cardiac SPECT بيستخدم وضع 90 درجة."},
+{"cat": "mcq", "n": 13, "q": "The 180-degree configuration shown in the lecture is used for:", "opts": ["Pulse height analysis", "Crystal calibration", "Whole-body planar imaging", "Cardiac SPECT"], "c": 2, "exp": "وضع 180 درجة بيُستخدم في Whole-body planar imaging."},
+{"cat": "mcq", "n": 14, "q": "Body-contouring and non-circular orbits are used to:", "opts": ["Increase the energy of the photons", "Increase the thickness of the crystal", "Maintain close detector proximity during SPECT", "Cool the photomultiplier tubes"], "c": 2, "exp": "المدارات دي بتخلي الـ detector قريب من المريض أثناء SPECT."},
+{"cat": "mcq", "n": 15, "q": "The first step in the imaging chain is:", "opts": ["Amplification by the PMT", "Optical coupling by the light guide", "Digital translation by the PHA", "Physical capture by the collimator"], "c": 3, "exp": "سلسلة التصوير بتبدأ بالـ Physical capture بواسطة الـ collimator."},
+{"cat": "mcq", "n": 16, "q": "\"Optical coupling\" in the imaging chain is performed by the:", "opts": ["Light guide", "Collimator", "PHA", "Computer matrix"], "c": 0, "exp": "الـ Light guide هو المسؤول عن الـ Optical coupling."},
+{"cat": "mcq", "n": 17, "q": "The signal amplification stage takes place in the:", "opts": ["Photomultiplier tube", "Gantry", "Collimator", "Light guide"], "c": 0, "exp": "تكبير الإشارة بيحصل جوه الـ Photomultiplier tube."},
+{"cat": "mcq", "n": 18, "q": "Act I (Physical Capture) mainly aims to:", "opts": ["Display the diagnostic pixel", "Filter radiation to define spatial origins", "Convert light into electrical current", "Digitize the electrical signal"], "c": 1, "exp": "Act I هدفه فلترة الإشعاع لتحديد مكان مصدره (spatial origins)."},
+{"cat": "mcq", "n": 19, "q": "Act II (Conversion and Amplification) includes:", "opts": ["Digitizing, then rotating the gantry", "Gamma rays to light, then to electrical current", "Filtering by direction, then plotting pixels", "Electrical current to light, then to gamma rays"], "c": 1, "exp": "Act II بيحوّل Gamma rays لضوء وبعدين لتيار كهربائي."},
+{"cat": "mcq", "n": 20, "q": "Act III (Digital Translation) includes:", "opts": ["Positioning the patient on the table", "Filtering photons with lead septa", "Producing light inside the crystal", "Validating, digitizing and plotting the signal"], "c": 3, "exp": "Act III بيشمل التحقق من الإشارة وتحويلها لرقمية ورسمها."},
+{"cat": "mcq", "n": 21, "q": "The final output of the imaging chain is a:", "opts": ["Pixel in an image matrix", "Gamma photon leaving the patient", "Visible photon in the crystal", "Pulse of light in the light guide"], "c": 0, "exp": "الناتج النهائي هو Pixel في image matrix."},
+{"cat": "mcq", "n": 22, "q": "A planar image appears blurred. The detector was 20 cm from the patient. The most appropriate first correction is to:", "opts": ["Move the detector farther away", "Bring the detector as close to the patient as safely possible", "Rotate the gantry to 90 degrees", "Change to a circular orbit with a larger radius"], "c": 1, "exp": "المسافة الكبيرة بتقلل الـ resolution، فلازم نقرّب الـ detector من المريض بأمان."},
+{"cat": "mcq", "n": 23, "q": "Geometric resolution is 6 mm at 5 cm and 9 mm at 10 cm. Assuming the same linear relationship, at 15 cm it will be:", "opts": ["10 mm", "13.5 mm", "18 mm", "12 mm"], "c": 3, "exp": "القيمة بتزيد 3 mm كل 5 cm، فعند 15 cm تبقى 12 mm."},
+{"cat": "mcq", "n": 24, "q": "Gamma photons interact in the crystal normally, but no electrical pulses are produced. The most likely faulty stage is:", "opts": ["Gantry rotation", "Photomultiplier tubes", "Patient table", "Collimator"], "c": 1, "exp": "الـ PMTs هي اللي بتطلع النبضات الكهربائية، فالعطل غالبًا فيها."},
+{"cat": "mcq", "n": 25, "q": "If the collimator were removed, the main consequence would be:", "opts": ["Failure of the PMTs to amplify signals", "Loss of information about where photons originated", "Failure of the crystal to produce light", "Improved spatial localization"], "c": 1, "exp": "من غير collimator بنفقد معلومة مكان خروج الـ photons."},
+{"cat": "mcq", "n": 26, "q": "Why is a non-circular orbit preferred over a wide circular orbit in body SPECT?", "opts": ["It converts SPECT into planar imaging", "It removes the need for a collimator", "It increases the number of photons emitted by the patient", "It follows the body outline, reducing the gap and improving resolution"], "c": 3, "exp": "المدار ده بيمشي مع شكل الجسم فيقلل المسافة ويحسن الـ resolution."},
+{"cat": "mcq", "n": 27, "q": "Which sequence of signal forms is correct?", "opts": ["Gamma photon, light, electrical pulse, digital data", "Light, gamma photon, digital data, electrical pulse", "Electrical pulse, light, gamma photon, digital data", "Gamma photon, electrical pulse, light, digital data"], "c": 0, "exp": "الإشارة بتبدأ Gamma photon ثم ضوء ثم نبضة كهربائية ثم digital data."}
+];
+
+// Essay questions (not MCQ/TF/Match, so kept outside ALL; the template needs extra code to show them)
+const ESSAY = [
+{"part":3,"n":1,"q":"Define the gamma camera and list its main components.","a":"A nuclear medicine imaging device that detects gamma photons from the patient and forms an image: collimator, NaI(Tl) crystal, light guide, PMTs, electronics, computer and display, supported by a gantry."},
+{"part":3,"n":2,"q":"State the function of each layer of the detector head.","a":"Collimator: selects photon direction. Crystal: gamma to light. Light guide: transfers light. PMTs: light to amplified electrical pulses."},
+{"part":3,"n":3,"q":"Trace the journey of a single photon from the patient to the image.","a":"Collimator, crystal (light), light guide, PMT (amplified pulse), logic/PHA (validation and digitization), matrix pixel."},
+{"part":3,"n":4,"q":"Explain the role of the gantry in patient positioning.","a":"Holds the heavy heads, rotates and positions them (90 or 180 degrees, SPECT orbits) and keeps them close to the patient."},
+{"part":4,"n":1,"q":"A technologist performs SPECT using a large circular orbit, and the images are blurred. Explain the cause and suggest a solution.","a":"The large radius leaves a wide detector-to-patient gap, so geometric resolution degrades. Use body-contouring or a non-circular orbit."},
+{"part":4,"n":2,"q":"Compare the 90-degree and 180-degree detector configurations in terms of clinical use.","a":"90 degrees: cardiac SPECT. 180 degrees (opposed heads): whole-body planar, giving two opposite views together."},
+{"part":4,"n":3,"q":"Predict what happens to the final image if the light guide or optical coupling is damaged. Justify your answer.","a":"Less light, unevenly distributed, reaches the PMTs, so signals are weaker and position and energy estimates less accurate, causing non-uniformity and poorer image quality."},
+{"part":4,"n":4,"q":"Why must the signal be validated by the PHA before it is plotted as a pixel?","a":"To accept only pulses within the chosen energy window and reject others, such as many scattered photons, which would reduce contrast."}
+];
+
+const PARTS=[["Part 1A: MCQ - Gamma Camera Structure and Detector Layers",1,8],["Part 1B: MCQ - Gantry and Patient Positioning",9,14],["Part 1C: MCQ - The Imaging Chain",15,21],["Part 2: Advanced MCQ (Higher-Order Thinking)",22,27]];
+const NAMES=["الكل","Part 1A","Part 1B","Part 1C","Part 2","Essay"];
+const $=id=>document.getElementById(id);
+let sel=0,total=0,good=0,bad=0,t0,timer;
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);e.className=cls;if(txt!=null)e.textContent=txt;return e};
+NAMES.forEach((n,i)=>{const b=el("button","f"+(i?"":" on"),n);b.onclick=()=>{sel=i;[...$("cats").children].forEach(x=>x.classList.toggle("on",x===b))};$("cats").append(b)});
+function update(){const d=good+bad;$("sNum").textContent=d+"/"+total;$("sC").textContent="✅ "+good;$("sW").textContent="❌ "+bad;$("sP").textContent="📊 "+(d?Math.round(good/d*100):0)+"%";$("fill").style.width=(total?d/total*100:0)+"%"}
+function card(q){const c=el("div","q");c.append(el("span","qn",q.n),el("div","qt",q.q));
+let o=q.opts.map((t,i)=>({t,i}));if($("shO").checked)o=mix(o);
+o.forEach((x,k)=>{const b=el("button","opt");b.append(el("b","","ABCD"[k]),el("span","",x.t));b.dataset.i=x.i;
+b.onclick=()=>{const right=x.i===q.c;right?good++:bad++;c.classList.add(right?"ok":"no");c.querySelectorAll(".opt").forEach(y=>{y.disabled=true;if(+y.dataset.i===q.c)y.classList.add("ok")});if(!right)b.classList.add("no");c.append(el("div","exp",q.exp));update()};c.append(b)});return c}
+function startQuiz(){const box=$("cards");
+PARTS.forEach(([title,a,z],p)=>{if(sel&&sel!==p+1)return;let l=ALL.filter(q=>q.n>=a&&q.n<=z);if($("shQ").checked)l=mix(l);total+=l.length;box.append(el("div","sec",title),...l.map(card))});
+[3,4].forEach(p=>{if(sel&&sel!==5)return;box.append(el("div","sec",p===3?"Part 3: Essay Questions":"Part 4: Advanced Essay Questions (Analysis and Application)"));
+ESSAY.filter(e=>e.part===p).forEach(e=>{const c=el("div","q"),d=el("details","");d.append(el("summary","","Model answer"),el("p","",e.a));c.append(el("span","qn",e.n),el("div","qt",e.q),d);box.append(c)})});
+$("start").style.display="none";$("quiz").style.display="block";$("bar").style.display="block";if(!total)$("submit").style.display="none";
+t0=Date.now();const tick=()=>{const s=(Date.now()-t0)/1000|0;$("sT").textContent="⏱ "+(s/60|0)+":"+String(s%60).padStart(2,"0")};tick();timer=setInterval(tick,1000);update();scrollTo(0,0)}
+function results(){const left=total-good-bad,r=$("res");if(left){const n=document.querySelector(".q:not(.ok):not(.no) .opt");n.closest(".q").scrollIntoView({behavior:"smooth"});$("submit").textContent="باقي "+left+" أسئلة";return}
+clearInterval(timer);$("submit").style.display="none";r.style.display="block";r.innerHTML="";r.append(el("b","",Math.round(good/total*100)+"%"),el("p","","✅ "+good+" · ❌ "+bad+" من "+total));
+const again=el("button","main","🔄 إعادة الاختبار");again.onclick=()=>location.reload();r.append(again);r.scrollIntoView({behavior:"smooth"})}
+</script></body></html>
